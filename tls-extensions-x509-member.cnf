@@ -1,0 +1,24 @@
+[v3_ca]
+basicConstraints = CA:FALSE
+keyUsage = digitalSignature, keyEncipherment
+extendedKeyUsage = clientAuth
+subjectAltName = @alternate_names
+
+[alternate_names]
+IP.1 = 192.168.20.11
+
+DNS.1  = localhost
+DNS.2  = mongodb-cluster-router01
+DNS.3  = mongodb-cluster-router02
+DNS.4  = mongodb-cluster-config-server01
+DNS.5  = mongodb-cluster-config-server02
+DNS.6  = mongodb-cluster-config-server03
+DNS.7  = mongodb-cluster-shard01-a
+DNS.8  = mongodb-cluster-shard01-b
+DNS.9  = mongodb-cluster-shard01-c
+DNS.10 = mongodb-cluster-shard02-a
+DNS.11 = mongodb-cluster-shard02-b
+DNS.12 = mongodb-cluster-shard02-c
+DNS.13 = mongodb-cluster-shard03-a
+DNS.14 = mongodb-cluster-shard03-b
+DNS.15 = mongodb-cluster-shard03-c
