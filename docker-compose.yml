@@ -1,3 +1,10 @@
+secrets:
+  mongo_root_ca:
+    file: ./tls/rootCA.pem
+  mongo_member_pem:
+    file: ./tls/member.pem
+  mongo_client_pem:
+    file: ./tls/client.pem  
 services:
   # MongoDB Cluster
   ## Router
@@ -10,7 +17,15 @@ services:
     hostname: mongodb-cluster-router01
     mem_limit: 512m
     cpus: 0.5
-    command: mongos --port 27017 --bind_ip_all --configdb rs-config-server/mongodb-cluster-config-server01:27017,mongodb-cluster-config-server02:27017,mongodb-cluster-config-server03:27017 --tlsMode requireTLS --clusterAuthMode x509 --tlsCertificateKeyFile /tls/client.pem --tlsCAFile /tls/rootCA.pem
+    command: >
+      mongos
+      --port 27017
+      --bind_ip_all
+      --configdb rs-config-server/mongodb-cluster-config-server01:27017,mongodb-cluster-config-server02:27017,mongodb-cluster-config-server03:27017
+      --tlsMode requireTLS
+      --clusterAuthMode x509
+      --tlsCertificateKeyFile /run/secrets/mongo_member_pem
+      --tlsCAFile /run/secrets/mongo_root_ca
     restart: always
     depends_on:
       - mongodb-cluster-config-server01
@@ -25,6 +40,9 @@ services:
       - mongodb-cluster-shard03-a
       - mongodb-cluster-shard03-b
       - mongodb-cluster-shard03-c
+    secrets: &mongo_secrets
+      - mongo_root_ca
+      - mongo_member_pem
     ports:
       - 27117:27017
     networks:
@@ -37,7 +55,15 @@ services:
     hostname: mongodb-cluster-router02
     mem_limit: 512m
     cpus: 0.5
-    command: mongos --port 27017 --bind_ip_all --configdb rs-config-server/mongodb-cluster-config-server01:27017,mongodb-cluster-config-server02:27017,mongodb-cluster-config-server03:27017 --tlsMode requireTLS --clusterAuthMode x509 --tlsCertificateKeyFile /tls/client.pem --tlsCAFile /tls/rootCA.pem
+    command: >
+      mongos
+      --port 27017
+      --bind_ip_all
+      --configdb rs-config-server/mongodb-cluster-config-server01:27017,mongodb-cluster-config-server02:27017,mongodb-cluster-config-server03:27017
+      --tlsMode requireTLS
+      --clusterAuthMode x509
+      --tlsCertificateKeyFile /run/secrets/mongo_member_pem
+      --tlsCAFile /run/secrets/mongo_root_ca
     restart: always
     depends_on:
       - mongodb-cluster-config-server01
@@ -52,6 +78,7 @@ services:
       - mongodb-cluster-shard03-a
       - mongodb-cluster-shard03-b
       - mongodb-cluster-shard03-c
+    secrets: *mongo_secrets
     ports:
       - 27118:27017
     networks:
@@ -64,11 +91,21 @@ services:
     hostname: mongodb-cluster-config-server01
     mem_limit: 1024m
     cpus: 0.5
-    command: mongod --port 27017 --configsvr --replSet rs-config-server --tlsMode requireTLS --clusterAuthMode x509 --tlsCertificateKeyFile /tls/client.pem --tlsCAFile /tls/rootCA.pem --wiredTigerCacheSizeGB 1.0
+    command: >
+      mongod
+      --port 27017
+      --configsvr
+      --replSet rs-config-server
+      --tlsMode requireTLS
+      --clusterAuthMode x509
+      --tlsCertificateKeyFile /run/secrets/mongo_member_pem
+      --tlsCAFile /run/secrets/mongo_root_ca
+      --wiredTigerCacheSizeGB 1.0
     restart: always
     depends_on:
       - mongodb-cluster-config-server02
       - mongodb-cluster-config-server03
+    secrets: *mongo_secrets
     volumes: 
       - mongodb_cluster_config_server01_db:/data/db
       - mongodb_cluster_config_server01_configdb:/data/configdb
@@ -81,8 +118,18 @@ services:
     hostname: mongodb-cluster-config-server02
     mem_limit: 1024m
     cpus: 0.5
-    command: mongod --port 27017 --configsvr --replSet rs-config-server --tlsMode requireTLS --clusterAuthMode x509 --tlsCertificateKeyFile /tls/client.pem --tlsCAFile /tls/rootCA.pem --wiredTigerCacheSizeGB 1.0
+    command: >
+      mongod
+      --port 27017
+      --configsvr
+      --replSet rs-config-server
+      --tlsMode requireTLS
+      --clusterAuthMode x509
+      --tlsCertificateKeyFile /run/secrets/mongo_member_pem
+      --tlsCAFile /run/secrets/mongo_root_ca
+      --wiredTigerCacheSizeGB 1.0
     restart: always
+    secrets: *mongo_secrets
     volumes:
       - mongodb_cluster_config_server02_db:/data/db
       - mongodb_cluster_config_server02_configdb:/data/configdb
@@ -95,8 +142,18 @@ services:
     hostname: mongodb-cluster-config-server03
     mem_limit: 1024m
     cpus: 0.5
-    command: mongod --port 27017 --configsvr --replSet rs-config-server --tlsMode requireTLS --clusterAuthMode x509 --tlsCertificateKeyFile /tls/client.pem --tlsCAFile /tls/rootCA.pem --wiredTigerCacheSizeGB 1.0
+    command: >
+      mongod
+      --port 27017
+      --configsvr
+      --replSet rs-config-server
+      --tlsMode requireTLS
+      --clusterAuthMode x509
+      --tlsCertificateKeyFile /run/secrets/mongo_member_pem
+      --tlsCAFile /run/secrets/mongo_root_ca
+      --wiredTigerCacheSizeGB 1.0
     restart: always
+    secrets: *mongo_secrets
     volumes:
       - mongodb_cluster_config_server03_db:/data/db
       - mongodb_cluster_config_server03_configdb:/data/configdb
@@ -110,11 +167,21 @@ services:
     hostname: mongodb-cluster-shard01-a
     mem_limit: 2048m
     cpus: 0.5
-    command: mongod --port 27017 --shardsvr --replSet rs-shard-01 --tlsMode requireTLS --clusterAuthMode x509 --tlsCertificateKeyFile /tls/client.pem --tlsCAFile /tls/rootCA.pem --wiredTigerCacheSizeGB 1.0
+    command: >
+      mongod
+      --port 27017
+      --shardsvr
+      --replSet rs-shard-01
+      --tlsMode requireTLS
+      --clusterAuthMode x509
+      --tlsCertificateKeyFile /run/secrets/mongo_member_pem
+      --tlsCAFile /run/secrets/mongo_root_ca
+      --wiredTigerCacheSizeGB 1.0
     restart: always
     depends_on:
       - mongodb-cluster-shard01-b
       - mongodb-cluster-shard01-c
+    secrets: *mongo_secrets
     volumes:
       - mongodb_cluster_shard01_a_db:/data/db
       - mongodb_cluster_shard01_a_configdb:/data/configdb
@@ -127,8 +194,18 @@ services:
     hostname: mongodb-cluster-shard01-b
     mem_limit: 2048m
     cpus: 0.5
-    command: mongod --port 27017 --shardsvr --replSet rs-shard-01 --tlsMode requireTLS --clusterAuthMode x509 --tlsCertificateKeyFile /tls/client.pem --tlsCAFile /tls/rootCA.pem --wiredTigerCacheSizeGB 1.0
+    command: >
+      mongod
+      --port 27017
+      --shardsvr
+      --replSet rs-shard-01
+      --tlsMode requireTLS
+      --clusterAuthMode x509
+      --tlsCertificateKeyFile /run/secrets/mongo_member_pem
+      --tlsCAFile /run/secrets/mongo_root_ca
+      --wiredTigerCacheSizeGB 1.0
     restart: always
+    secrets: *mongo_secrets
     volumes:
       - mongodb_cluster_shard01_b_db:/data/db
       - mongodb_cluster_shard01_b_configdb:/data/configdb
@@ -141,8 +218,18 @@ services:
     hostname: mongodb-cluster-shard01-c
     mem_limit: 2048m
     cpus: 0.5
-    command: mongod --port 27017 --shardsvr --replSet rs-shard-01 --tlsMode requireTLS --clusterAuthMode x509 --tlsCertificateKeyFile /tls/client.pem --tlsCAFile /tls/rootCA.pem --wiredTigerCacheSizeGB 1.0
+    command: >
+      mongod
+      --port 27017
+      --shardsvr
+      --replSet rs-shard-01
+      --tlsMode requireTLS
+      --clusterAuthMode x509
+      --tlsCertificateKeyFile /run/secrets/mongo_member_pem
+      --tlsCAFile /run/secrets/mongo_root_ca
+      --wiredTigerCacheSizeGB 1.0
     restart: always
+    secrets: *mongo_secrets
     volumes:
       - mongodb_cluster_shard01_c_db:/data/db
       - mongodb_cluster_shard01_c_configdb:/data/configdb
@@ -155,8 +242,18 @@ services:
     hostname: mongodb-cluster-shard02-a
     mem_limit: 2048m
     cpus: 0.5
-    command: mongod --port 27017 --shardsvr --replSet rs-shard-02 --tlsMode requireTLS --clusterAuthMode x509 --tlsCertificateKeyFile /tls/client.pem --tlsCAFile /tls/rootCA.pem --wiredTigerCacheSizeGB 1.0
+    command: >
+      mongod
+      --port 27017
+      --shardsvr
+      --replSet rs-shard-02
+      --tlsMode requireTLS
+      --clusterAuthMode x509
+      --tlsCertificateKeyFile /run/secrets/mongo_member_pem
+      --tlsCAFile /run/secrets/mongo_root_ca
+      --wiredTigerCacheSizeGB 1.0
     restart: always
+    secrets: *mongo_secrets
     depends_on:
       - mongodb-cluster-shard02-b
       - mongodb-cluster-shard02-c
@@ -172,8 +269,18 @@ services:
     hostname: mongodb-cluster-shard02-b
     mem_limit: 2048m
     cpus: 0.5
-    command: mongod --port 27017 --shardsvr --replSet rs-shard-02 --tlsMode requireTLS --clusterAuthMode x509 --tlsCertificateKeyFile /tls/client.pem --tlsCAFile /tls/rootCA.pem --wiredTigerCacheSizeGB 1.0
+    command: >
+      mongod
+      --port 27017
+      --shardsvr
+      --replSet rs-shard-02
+      --tlsMode requireTLS
+      --clusterAuthMode x509
+      --tlsCertificateKeyFile /run/secrets/mongo_member_pem
+      --tlsCAFile /run/secrets/mongo_root_ca
+      --wiredTigerCacheSizeGB 1.0
     restart: always
+    secrets: *mongo_secrets
     volumes:
       - mongodb_cluster_shard02_b_db:/data/db
       - mongodb_cluster_shard02_b_configdb:/data/configdb
@@ -186,8 +293,18 @@ services:
     hostname: mongodb-cluster-shard02-c
     mem_limit: 2048m
     cpus: 0.5
-    command: mongod --port 27017 --shardsvr --replSet rs-shard-02 --tlsMode requireTLS --clusterAuthMode x509 --tlsCertificateKeyFile /tls/client.pem --tlsCAFile /tls/rootCA.pem --wiredTigerCacheSizeGB 1.0
+    command: >
+      mongod
+      --port 27017
+      --shardsvr
+      --replSet rs-shard-02
+      --tlsMode requireTLS
+      --clusterAuthMode x509
+      --tlsCertificateKeyFile /run/secrets/mongo_member_pem
+      --tlsCAFile /run/secrets/mongo_root_ca
+      --wiredTigerCacheSizeGB 1.0
     restart: always
+    secrets: *mongo_secrets
     volumes:
       - mongodb_cluster_shard02_c_db:/data/db
       - mongodb_cluster_shard02_c_configdb:/data/configdb
@@ -200,8 +317,18 @@ services:
     hostname: mongodb-cluster-shard03-a
     mem_limit: 2048m
     cpus: 0.5
-    command: mongod --port 27017 --shardsvr --replSet rs-shard-03 --tlsMode requireTLS --clusterAuthMode x509 --tlsCertificateKeyFile /tls/client.pem --tlsCAFile /tls/rootCA.pem --wiredTigerCacheSizeGB 1.0
+    command: >
+      mongod
+      --port 27017
+      --shardsvr
+      --replSet rs-shard-03
+      --tlsMode requireTLS
+      --clusterAuthMode x509
+      --tlsCertificateKeyFile /run/secrets/mongo_member_pem
+      --tlsCAFile /run/secrets/mongo_root_ca
+      --wiredTigerCacheSizeGB 1.0
     restart: always
+    secrets: *mongo_secrets
     depends_on:
       - mongodb-cluster-shard03-b
       - mongodb-cluster-shard03-c
@@ -217,8 +344,18 @@ services:
     hostname: mongodb-cluster-shard03-b
     mem_limit: 2048m
     cpus: 0.5
-    command: mongod --port 27017 --shardsvr --replSet rs-shard-03 --tlsMode requireTLS --clusterAuthMode x509 --tlsCertificateKeyFile /tls/client.pem --tlsCAFile /tls/rootCA.pem --wiredTigerCacheSizeGB 1.0
+    command: >
+      mongod
+      --port 27017
+      --shardsvr
+      --replSet rs-shard-03
+      --tlsMode requireTLS
+      --clusterAuthMode x509
+      --tlsCertificateKeyFile /run/secrets/mongo_member_pem
+      --tlsCAFile /run/secrets/mongo_root_ca
+      --wiredTigerCacheSizeGB 1.0
     restart: always
+    secrets: *mongo_secrets
     volumes:
       - mongodb_cluster_shard03_b_db:/data/db
       - mongodb_cluster_shard03_b_configdb:/data/configdb
@@ -231,152 +368,25 @@ services:
     hostname: mongodb-cluster-shard03-c
     mem_limit: 2048m
     cpus: 0.5
-    command: mongod --port 27017 --shardsvr --replSet rs-shard-03 --tlsMode requireTLS --clusterAuthMode x509 --tlsCertificateKeyFile /tls/client.pem --tlsCAFile /tls/rootCA.pem --wiredTigerCacheSizeGB 1.0
+    command: >
+      mongod
+      --port 27017
+      --shardsvr
+      --replSet rs-shard-03
+      --tlsMode requireTLS
+      --clusterAuthMode x509
+      --tlsCertificateKeyFile /run/secrets/mongo_member_pem
+      --tlsCAFile /run/secrets/mongo_root_ca
+      --wiredTigerCacheSizeGB 1.0
     restart: always
+    secrets: *mongo_secrets
     volumes:
       - mongodb_cluster_shard03_c_db:/data/db
       - mongodb_cluster_shard03_c_configdb:/data/configdb
     networks:
       - mongodb-cluster-network
-  # Redis Cluster
-  redis-cluster-01:
-    build:
-      context: ./redis
-      dockerfile: Dockerfile
-    image: backend-redis-cluster
-    restart: always
-    container_name: redis-cluster-01
-    hostname: redis-cluster-01
-    mem_limit: 2048m
-    env_file:
-      - path: .env.docker.example
-        required: false
-      - path: .env.docker
-        required: false
-    volumes:
-      - redis-cluster-01-data:/data
-    networks:
-      app-network:
-        ipv4_address: ${REDIS_CLUSTER_01_IP}
-
-  redis-cluster-02:
-    image: backend-redis-cluster
-    restart: always
-    container_name: redis-cluster-02
-    hostname: redis-cluster-02
-    mem_limit: 2048m
-    env_file:
-      - path: .env.docker.example
-        required: false
-      - path: .env.docker
-        required: false
-    volumes:
-      - redis-cluster-02-data:/data
-    networks:
-      app-network:
-        ipv4_address: ${REDIS_CLUSTER_02_IP}
-
-  redis-cluster-03:
-    image: backend-redis-cluster
-    restart: always
-    container_name: redis-cluster-03
-    hostname: redis-cluster-03
-    mem_limit: 2048m
-    env_file:
-      - path: .env.docker.example
-        required: false
-      - path: .env.docker
-        required: false
-    volumes:
-      - redis-cluster-03-data:/data
-    networks:
-      app-network:
-        ipv4_address: ${REDIS_CLUSTER_03_IP}
-
-  redis-cluster-04:
-    image: backend-redis-cluster
-    restart: always
-    container_name: redis-cluster-04
-    hostname: redis-cluster-04
-    mem_limit: 2048m
-    env_file:
-      - path: .env.docker.example
-        required: false
-      - path: .env.docker
-        required: false
-    volumes:
-      - redis-cluster-04-data:/data
-    networks:
-      app-network:
-        ipv4_address: ${REDIS_CLUSTER_04_IP}
-
-  redis-cluster-05:
-    image: backend-redis-cluster
-    restart: always
-    container_name: redis-cluster-05
-    hostname: redis-cluster-05
-    mem_limit: 2048m
-    env_file:
-      - path: .env.docker.example
-        required: false
-      - path: .env.docker
-        required: false
-    volumes:
-      - redis-cluster-05-data:/data
-    networks:
-      app-network:
-        ipv4_address: ${REDIS_CLUSTER_05_IP}
-
-  redis-cluster-06:
-    image: backend-redis-cluster
-    restart: always
-    container_name: redis-cluster-06
-    hostname: redis-cluster-06
-    mem_limit: 2048m
-    env_file:
-      - path: .env.docker.example
-        required: false
-      - path: .env.docker
-        required: false
-    volumes:
-      - redis-cluster-06-data:/data
-    networks:
-      app-network:
-        ipv4_address: ${REDIS_CLUSTER_06_IP}
-  # Redis Cluster GUI
-  redis-insight:
-    image: redis/redisinsight
-    restart: always
-    user: root
-    container_name: redis-insight
-    hostname: redis-insight
-    mem_limit: 1024m
-    env_file:
-      - path: .env.docker.example
-        required: false
-      - path: .env.docker
-        required: false
-    environment:
-      - PUID=1000
-      - PGID=1000
-    volumes:
-      - redis-insight-data:/data
-      - redis-insight-config:/usr/src/app/redisinsight/api/dist/
-    ports:
-      - 5540:5540
-    networks:
-      - app-network
 # Volumes
 volumes:
-  redis-insight-data:
-  redis-insight-config:
-  redis-cluster-01-data:
-  redis-cluster-02-data:
-  redis-cluster-03-data:
-  redis-cluster-04-data:
-  redis-cluster-05-data:
-  redis-cluster-06-data:
-  
   mongodb_cluster_config_server01_db:
   mongodb_cluster_config_server01_configdb:
   
@@ -412,7 +422,6 @@ volumes:
   
   mongodb_cluster_shard03_c_db:
   mongodb_cluster_shard03_c_configdb:
-
 # Networks
 networks:
   app-network:
